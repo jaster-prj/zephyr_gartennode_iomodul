@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1320" viewBox="0 0 1480 1320" role="img" aria-labelledby="title desc">
+  <title id="title">I/O module relay-contact behavior test diagram</title>
+  <desc id="desc">The I/O module firmware controls eight active-low relay coils through CO_OD and GPIO. QMP and the native-sim companion independently model Normal, Stay OPEN, and Stay CLOSE contact behavior without modeling 230 VAC.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#334155"/></marker>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#172033}.title{font-size:29px;font-weight:700}.head{font-size:21px;font-weight:700}.participant{font-size:15px;font-weight:700}.msg{font-size:13px}.small{font-size:13px;fill:#475569}.lifeline{stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:6 6}.message{stroke:#334155;stroke-width:2;marker-end:url(#arrow)}.back{stroke:#15803d;stroke-width:2;marker-end:url(#arrow)}.panel{stroke-width:2;rx:16}
+    </style>
+  </defs>
+  <rect width="1480" height="1320" fill="#f8fafc"/>
+  <text x="740" y="42" text-anchor="middle" class="title">I/O module · relay-contact behavior and test paths</text>
+  <rect x="35" y="65" width="1410" height="125" class="panel" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="60" y="97" class="head">Eight relay channels · logical contact fault modes</text>
+  <text x="60" y="128" class="msg">Normal: contact follows coil command · Stay OPEN: contact remains open · Stay CLOSE: contact remains closed</text>
+  <text x="60" y="158" class="msg">Relay contact state is a low-voltage logical model only; neither simulator models 230 VAC, current, or electrical safety.</text>
+
+  <rect x="35" y="210" width="1410" height="445" class="panel" fill="#ecfdf5" stroke="#4ade80"/>
+  <text x="740" y="244" text-anchor="middle" class="head">QEMU / QMP relay test path</text>
+  <rect x="70" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="180" y="288" text-anchor="middle" class="participant">Python test / CAN client</text>
+  <rect x="360" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="470" y="288" text-anchor="middle" class="participant">UDP-CAN gateway</text>
+  <rect x="650" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="760" y="288" text-anchor="middle" class="participant">QEMU CAN / CO_OD</text>
+  <rect x="940" y="260" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1050" y="288" text-anchor="middle" class="participant">Firmware / PCF8575</text>
+  <rect x="1230" y="260" width="190" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1325" y="288" text-anchor="middle" class="participant">QMP relay adapter</text>
+  <path class="lifeline" d="M180 305V630M470 305V630M760 305V630M1050 305V630M1325 305V630"/>
+  <text x="740" y="338" text-anchor="middle" class="msg">1 · Python test → UDP-CAN gateway → CANopen: SDO/RPDO command updates relay outputs in CO_OD</text><path class="message" d="M180 350H760"/>
+  <text x="740" y="382" text-anchor="middle" class="msg">2 · Firmware io_write_output → PCF8575: active-low coil outputs (0 = energized, 1 = de-energized)</text><path class="message" d="M760 394H1050"/>
+  <text x="740" y="426" text-anchor="middle" class="msg">3 · QMP relay adapter reads PCF8575 output-latch and applies per-channel relay1…relay8 error modes</text><path class="message" d="M1050 438H1325"/>
+  <text x="740" y="470" text-anchor="middle" class="msg">4 · Adapter reports effective contacts: Normal follows coil; Stay OPEN/CLOSE overrides contact only</text><path class="back" d="M1325 482H180"/>
+  <text x="740" y="526" text-anchor="middle" class="msg">5 · CANopen feedback still reports commanded CO_OD outputs; relay faults do not rewrite firmware state</text><path class="back" d="M760 538H180"/>
+  <text x="740" y="600" text-anchor="middle" class="small">QMP controls the relay model; QEMU PCF8575 and firmware GPIO remain the source of the coil command.</text>
+
+  <rect x="35" y="680" width="1410" height="445" class="panel" fill="#eff6ff" stroke="#38bdf8"/>
+  <text x="740" y="714" text-anchor="middle" class="head">native-sim / NativeSimAdapter relay test path</text>
+  <rect x="60" y="730" width="205" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="162" y="758" text-anchor="middle" class="participant">Dashboard / MQTT</text>
+  <rect x="330" y="730" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="440" y="758" text-anchor="middle" class="participant">NativeSimAdapter</text>
+  <rect x="620" y="730" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="730" y="758" text-anchor="middle" class="participant">native-sim firmware</text>
+  <rect x="910" y="730" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1020" y="758" text-anchor="middle" class="participant">Relay contact model</text>
+  <rect x="1200" y="730" width="220" height="45" rx="8" fill="#fff" stroke="#94a3b8"/><text x="1310" y="758" text-anchor="middle" class="participant">Dashboard state</text>
+  <path class="lifeline" d="M162 775V1098M440 775V1098M730 775V1098M1020 775V1098M1310 775V1098"/>
+  <text x="740" y="808" text-anchor="middle" class="msg">1 · Dashboard → NativeSimAdapter: input/relay_error_configuration JSON, relay1…relay8 = Normal | Stay OPEN | Stay CLOSE</text><path class="message" d="M162 820H440"/>
+  <text x="740" y="852" text-anchor="middle" class="msg">2 · CANopen through UDP-CAN gateway → CO_OD → firmware GPIO: active-low relay coil command</text><path class="message" d="M730 864H1020"/>
+  <text x="740" y="896" text-anchor="middle" class="msg">3 · Firmware → NativeSimAdapter UDP 46008: eight active-high coil snapshots (1 = energized)</text><path class="message" d="M730 908H440"/>
+  <text x="740" y="940" text-anchor="middle" class="msg">4 · NativeSimAdapter → relay contact model: apply configured fault per relay, without altering firmware outputs</text><path class="message" d="M440 952H1020"/>
+  <text x="740" y="984" text-anchor="middle" class="msg">5 · NativeSimAdapter → MQTT: state/relay/{1..8}/contact = OPEN or CLOSED; raw GPIO snapshot stays separate</text><path class="back" d="M1020 996H1310"/>
+  <text x="740" y="1030" text-anchor="middle" class="msg">6 · Firmware TPDO/SDO remains the requested output state in CO_OD—not simulated contact feedback</text><path class="back" d="M730 1042H162"/>
+  <text x="740" y="1080" text-anchor="middle" class="small">The companion models only contact outcomes. It does not feed fault states back into GPIO or CO_OD.</text>
+
+  <text x="740" y="1185" text-anchor="middle" class="small">Each relay’s “error” is independent. Unspecified channels default to Normal; malformed configuration is ignored atomically.</text>
+  <text x="740" y="1215" text-anchor="middle" class="small">This is functional test behavior, not a safety model or validation for switching mains loads.</text>
+</svg>

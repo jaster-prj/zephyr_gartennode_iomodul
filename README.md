@@ -46,6 +46,15 @@ west build -b native_sim . --build-dir build/native_sim \
 
 ### Behavior and endpoints
 
+The [I/O module relay test diagram](docs/io-module-relay-test-environment.svg)
+shows the QEMU/QMP and native-sim relay-contact models. Both model per-channel
+`Normal`, `Stay OPEN`, or `Stay CLOSE` behavior without changing firmware
+outputs or simulating 230 VAC. Native-sim receives optional retained JSON at
+`garden/{garden}/modules/io-1/input/relay_error_configuration`, for example
+`{"relay1":"Stay OPEN","relay3":"Stay CLOSE"}`. Effective contacts are reported
+separately as `state/relay/{channel}/contact`; raw coil GPIO and CO_OD output
+values remain the commanded firmware state.
+
 - Automatically enters Operational, with a 1s heartbeat on CAN-ID `0x70D`.
 - Reports all eight raw output values every 250ms on TPDO `0x18D`.
 - Accepts full-output RPDO `0x20D` and individual SDO writes to `0x2102`.
